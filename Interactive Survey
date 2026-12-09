@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Clusters Interest Survey (Interactive)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --primary: #1e3a5f;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #ffffff;
+    padding: 12px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sticky-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .top3-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+  .top-pill {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .top-pill.gold {
+    background: #fbbf24;
+    color: #0f172a;
+    border-color: #f59e0b;
+  }
+  .btn-group {
+    display: flex;
+    gap: 8px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background 0.15s, transform 0.05s;
+  }
+  button:active { transform: translateY(1px); }
+  .btn-light {
+    background: #ffffff;
+    color: var(--primary);
+  }
+  .btn-light:hover { background: #e2e8f0; }
+  .btn-outline {
+    background: transparent;
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.12); }
+
+  .container {
+    max-width: 1120px;
+    margin: 22px auto 60px auto;
+    padding: 0 16px;
+  }
+  .intro-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+  }
+  .intro-box h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.5rem;
+    color: var(--primary);
+  }
+  .intro-box p {
+    margin: 0 0 12px 0;
+    color: var(--muted);
+  }
+  .student-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .student-fields label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .student-fields input {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.92rem;
+  }
+
+  .cluster-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .cluster-card.is-top {
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+  }
+  .cluster-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .cluster-card.is-top .cluster-header {
+    background: var(--accent-soft);
+  }
+  .cluster-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .cluster-badge {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.4px;
+  }
+  .cluster-name {
+    font-weight: 700;
+    font-size: 1.08rem;
+    color: var(--text);
+  }
+  .rank-tag {
+    display: none;
+    background: #fbbf24;
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .cluster-card.is-top .rank-tag {
+    display: inline-block;
+  }
+  .score-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 5px 12px;
+    min-width: 118px;
+    justify-content: center;
+  }
+  .score-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .score-num {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .cluster-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 0.9fr;
+  }
+  @media (max-width: 820px) {
+    .cluster-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cluster-col {
+    padding: 14px 16px;
+    border-right: 1px solid #e2e8f0;
+  }
+  .cluster-col:last-child {
+    border-right: none;
+  }
+  @media (max-width: 820px) {
+    .cluster-col {
+      border-right: none;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .cluster-col:last-child { border-bottom: none; }
+  }
+  .col-heading {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--primary);
+    margin: 0 0 10px 0;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 4px;
+    font-size: 0.94rem;
+    user-select: none;
+    transition: background 0.12s;
+  }
+  .check-item:hover {
+    background: #f1f5f9;
+  }
+  .check-item.checked {
+    background: var(--success-soft);
+    color: #064e3b;
+    font-weight: 500;
+  }
+  .check-item input[type="checkbox"] {
+    margin-top: 3px;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--success);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .summary-panel {
+    background: var(--card-bg);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-top: 28px;
+  }
+  .summary-panel h2 {
+    margin: 0 0 6px 0;
+    color: var(--primary);
+    font-size: 1.3rem;
+  }
+  .summary-panel p {
+    margin: 0 0 14px 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+  }
+  .summary-table th, .summary-table td {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .summary-table th {
+    background: #f8fafc;
+    color: var(--primary);
+  }
+  .summary-table tr.highlight-row {
+    background: #fefce8;
+    font-weight: 700;
+  }
+
+  @media print {
+    .sticky-bar, .btn-group { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .cluster-card { break-inside: avoid; page-break-inside: avoid; }
+    .summary-panel { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sticky-bar">
+  <div class="sticky-title">Career Clusters Interest Survey</div>
+  <div class="top3-display" id="top3Banner">
+    <span>Top Clusters:</span>
+    <span class="top-pill">Check items below to see your Top 3!</span>
+  </div>
+  <div class="btn-group">
+    <button class="btn-light" onclick="window.print()">Print / Save PDF</button>
+    <button class="btn-outline" onclick="resetSurvey()">Reset All</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="intro-box">
+    <h1>Career Clusters Interest Survey</h1>
+    <p><strong>Directions:</strong> Check all the items in each Cluster box that describe what you like to do, your personal qualities, and school subjects you like. Your total for each Cluster and your Top 3 Clusters will update automatically!</p>
+    <div class="student-fields">
+      <label>Name: <input type="text" placeholder="Enter your name"></label>
+      <label>Date: <input type="text" placeholder="MM/DD/YYYY"></label>
+      <label>Class / Period: <input type="text" placeholder="Period"></label>
+    </div>
+  </div>
+
+  <div id="surveyContainer"></div>
+
+  <div class="summary-panel" id="summaryPanel">
+    <h2>Your Score Summary (All 16 Clusters)</h2>
+    <p>Your highest-scoring clusters are highlighted below. Use your <strong>Top 3 Clusters</strong> to complete your Career Exploration Worksheet!</p>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th style="width: 15%;">Cluster #</th>
+          <th style="width: 55%;">Career Cluster Name</th>
+          <th style="width: 15%;">Total Checked</th>
+          <th style="width: 15%;">Standing</th>
+        </tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const CLUSTERS = [
+  {
+    num: 1,
+    name: "Agriculture, Food & Natural Resources",
+    activities: [
+      "Learn how things grow and stay alive.",
+      "Make the best use of the earth's natural resources like planting a garden.",
+      "Hunt and/or fish.",
+      "Protect the environment.",
+      "Be outdoors in all kinds of weather.",
+      "Plan, budget, and keep records.",
+      "Operate machines and keep them in good repair."
+    ],
+    qualities: [
+      "Self-reliant",
+      "Nature lover",
+      "Physically active",
+      "Planner",
+      "Creative problem-solver"
+    ],
+    subjects: [
+      "Math",
+      "Life Sciences",
+      "Earth Sciences",
+      "Social Studies"
+    ]
+  },
+  {
+    num: 2,
+    name: "Architecture & Construction",
+    activities: [
+      "Picture in my mind what a finished product looks like.",
+      "Work with my hands.",
+      "Perform work that requires precise results.",
+      "Solve technical problems.",
+      "Visit and learn from beautiful, historic, or interesting buildings.",
+      "Follow logical, step-by-step procedures."
+    ],
+    qualities: [
+      "Curious",
+      "Good at following directions",
+      "Pay attention to detail",
+      "Good at visualizing possibilities",
+      "Patient and persistent"
+    ],
+    subjects: [
+      "Math",
+      "Physical Sciences",
+      "Algebra",
+      "Social Studies"
+    ]
+  },
+  {
+    num: 3,
+    name: "Arts, A/V Technology & Communications",
+    activities: [
+      "Use my imagination to communicate new information to others.",
+      "Perform in front of others.",
+      "Read and write.",
+      "Play a musical instrument.",
+      "Perform creative, artistic activities.",
+      "Use video and recording technology.",
+      "Design brochures and posters."
+    ],
+    qualities: [
+      "Creative and imaginative",
+      "Good communicator / good vocabulary",
+      "Curious about new technology",
+      "Relate well to feelings and thoughts of others",
+      "Determined / tenacious"
+    ],
+    subjects: [
+      "Art / Graphic Design",
+      "Music",
+      "Drama",
+      "Language Arts",
+      "Audiovisual Technologies"
+    ]
+  },
+  {
+    num: 4,
+    name: "Business, Management & Administration",
+    activities: [
+      "Perform routine, organized activities but can be flexible.",
+      "Work with numbers and detailed information.",
+      "Be the leader in a group.",
+      "Work with computer programs.",
+      "Create reports and communicate ideas.",
+      "Plan my work and follow instructions without close supervision."
+    ],
+    qualities: [
+      "Organized",
+      "Practical and logical",
+      "Patient",
+      "Tactful",
+      "Responsible"
+    ],
+    subjects: [
+      "Computer Applications",
+      "Technology",
+      "Math",
+      "English",
+      "Social Studies"
+    ]
+  },
+  {
+    num: 5,
+    name: "Education & Training",
+    activities: [
+      "Communicate with different types of people.",
+      "Help others with their homework or to learn new things.",
+      "Go to school.",
+      "Direct and plan activities for others.",
+      "Acquire new information.",
+      "Help people overcome their challenges."
+    ],
+    qualities: [
+      "Friendly",
+      "Decision maker",
+      "Helpful",
+      "Innovative / Inquisitive",
+      "Good listener"
+    ],
+    subjects: [
+      "Language Arts",
+      "Social Studies",
+      "Math",
+      "Science"
+    ]
+  },
+  {
+    num: 6,
+    name: "Finance",
+    activities: [
+      "Work with numbers.",
+      "Work to meet a deadline.",
+      "Make predictions based on existing facts.",
+      "Have a framework of rules by which to operate.",
+      "Analyze financial information and interpret it to others.",
+      "Handle money with accuracy and reliability.",
+      "Take pride in the way I dress and look."
+    ],
+    qualities: [
+      "Trustworthy",
+      "Orderly",
+      "Self-confident",
+      "Logical",
+      "Methodical or efficient"
+    ],
+    subjects: [
+      "Social Studies",
+      "Language Arts",
+      "Math"
+    ]
+  },
+  {
+    num: 7,
+    name: "Government & Public Administration",
+    activities: [
+      "Be involved in politics.",
+      "Defend, and debate ideas and topics.",
+      "Plan activities and work cooperatively with others.",
+      "Work with details.",
+      "Perform a variety of duties that may change often.",
+      "Analyze information and interpret it for others.",
+      "Travel and see things that are new to me."
+    ],
+    qualities: [
+      "Good communicator",
+      "Competitive",
+      "Service minded",
+      "Well organized",
+      "Problem solver"
+    ],
+    subjects: [
+      "Government",
+      "Language Arts",
+      "History",
+      "Math",
+      "Foreign Language"
+    ]
+  },
+  {
+    num: 8,
+    name: "Health Science",
+    activities: [
+      "Work under pressure.",
+      "Help sick people and animals.",
+      "Make decisions based on logic and information.",
+      "Respond quickly and calmly in emergencies.",
+      "Work as a member of a team.",
+      "Follow guidelines precisely and meet strict standards of accuracy."
+    ],
+    qualities: [
+      "Compassionate and caring",
+      "Good at following directions",
+      "Conscientious and careful",
+      "Patient",
+      "Good listener"
+    ],
+    subjects: [
+      "Biological Sciences",
+      "Math",
+      "Health Class",
+      "Language Arts"
+    ]
+  },
+  {
+    num: 9,
+    name: "Hospitality & Tourism",
+    activities: [
+      "Investigate new places and activities.",
+      "Work with all ages and types of people.",
+      "Organize activities in which other people enjoy themselves.",
+      "Help people make up their minds.",
+      "Communicate easily, tactfully, and courteously.",
+      "Learn about other cultures."
+    ],
+    qualities: [
+      "Tactful",
+      "Self-motivated",
+      "Work well with others",
+      "Friendly",
+      "Slow to anger"
+    ],
+    subjects: [
+      "Language Arts / Speech",
+      "Social Sciences",
+      "Cooking",
+      "Family and Consumer Sciences"
+    ]
+  },
+  {
+    num: 10,
+    name: "Human Services",
+    activities: [
+      "Care about people, their needs, and their problems.",
+      "Participate in community services and/or volunteering.",
+      "Listen to other people's viewpoints.",
+      "Help people be at their best.",
+      "Think of new ways to do things.",
+      "Make friends with different people."
+    ],
+    qualities: [
+      "Good communicator / good listener",
+      "Caring",
+      "Uses intuition and logic",
+      "Non-judgmental"
+    ],
+    subjects: [
+      "Language Arts",
+      "Family and Consumer Sciences"
+    ]
+  },
+  {
+    num: 11,
+    name: "Information Technology",
+    activities: [
+      "Reason clearly and logically to solve complex problems.",
+      "Use machines, techniques, and processes.",
+      "Read technical materials and diagrams and solve technical problems.",
+      "Adapt to change.",
+      "Play video games and figure out how they work.",
+      "Concentrate for long periods without being distracted."
+    ],
+    qualities: [
+      "Logic / analytical thinker",
+      "See details in the big picture",
+      "Persistent",
+      "Good concentration skills",
+      "Precise and accurate"
+    ],
+    subjects: [
+      "Math",
+      "Science",
+      "Keyboarding",
+      "Communications"
+    ]
+  },
+  {
+    num: 12,
+    name: "Law, Public Safety, Corrections & Security",
+    activities: [
+      "Make decisions based on my own observations.",
+      "Interact with other people.",
+      "Be in positions of authority.",
+      "Respect rules and regulations.",
+      "Debate and win arguments.",
+      "Observe and analyze people's behavior."
+    ],
+    qualities: [
+      "Adventurous",
+      "Dependable",
+      "Community-minded",
+      "Decisive",
+      "Optimistic"
+    ],
+    subjects: [
+      "Language Arts",
+      "History",
+      "English"
+    ]
+  },
+  {
+    num: 13,
+    name: "Manufacturing",
+    activities: [
+      "Work with my hands and learn that way.",
+      "Put things together.",
+      "Do routine, organized and accurate work.",
+      "Perform activities that produce tangible results.",
+      "Apply math to work out solutions.",
+      "Use hand and power tools and operate equipment/machinery.",
+      "Visualize objects in three dimensions from abstract drawings."
+    ],
+    qualities: [
+      "Practical",
+      "Observant",
+      "Physically active",
+      "Step-by-step thinker",
+      "Coordinated"
+    ],
+    subjects: [
+      "Math",
+      "Algebra",
+      "Language Arts",
+      "Technology"
+    ]
+  },
+  {
+    num: 14,
+    name: "Marketing, Sales & Service",
+    activities: [
+      "Shop and go to the mall.",
+      "Be in charge.",
+      "Make displays and promote ideas.",
+      "Give presentations and enjoy public speaking.",
+      "Persuade people to buy products or to participate in activities.",
+      "Communicate my ideas to other people.",
+      "Take advantage of opportunities to make extra money."
+    ],
+    qualities: [
+      "Enthusiastic",
+      "Competitive",
+      "Creative",
+      "Self-motivated",
+      "Persuasive"
+    ],
+    subjects: [
+      "Language Arts",
+      "Math",
+      "History",
+      "Technology"
+    ]
+  },
+  {
+    num: 15,
+    name: "Science, Technology, Engineering & Mathematics",
+    activities: [
+      "Find the answers to questions.",
+      "Work in a laboratory.",
+      "Figure out how things work and investigate new things.",
+      "Explore new technology.",
+      "Experiment the best way to do something.",
+      "Pay attention to details and help things be precise."
+    ],
+    qualities: [
+      "Detail oriented",
+      "Inquisitive",
+      "Objective",
+      "Methodical",
+      "Mechanically inclined"
+    ],
+    subjects: [
+      "Math",
+      "Science",
+      "Technology Education"
+    ]
+  },
+  {
+    num: 16,
+    name: "Transportation, Distribution & Logistics",
+    activities: [
+      "Travel.",
+      "See well and have quick reflexes.",
+      "Solve mechanical problems.",
+      "Design efficient processes.",
+      "Anticipate needs and prepare to meet them.",
+      "Move things from one place to another."
+    ],
+    qualities: [
+      "Realistic",
+      "Mechanical",
+      "Coordinated",
+      "Observant",
+      "Planner"
+    ],
+    subjects: [
+      "Math",
+      "Language Arts",
+      "Physical Sciences"
+    ]
+  }
+];
+
+function renderSurvey() {
+  const container = document.getElementById("surveyContainer");
+  container.innerHTML = "";
+
+  CLUSTERS.forEach(c => {
+    const card = document.createElement("div");
+    card.className = "cluster-card";
+    card.id = `cluster-card-${c.num}`;
+
+    const makeList = (items) => items.map(text => `
+      <label class="check-item">
+        <input type="checkbox" data-cluster="${c.num}" onchange="onCheckChange(this)">
+        <span>${text}</span>
+      </label>
+    `).join("");
+
+    card.innerHTML = `
+      <div class="cluster-header">
+        <div class="cluster-title-wrap">
+          <span class="cluster-badge">CLUSTER ${c.num}</span>
+          <span class="cluster-name">${c.name}</span>
+          <span class="rank-tag" id="rank-tag-${c.num}"></span>
+        </div>
+        <div class="score-box">
+          <span class="score-label">Total</span>
+          <span class="score-num" id="score-${c.num}">0</span>
+        </div>
+      </div>
+      <div class="cluster-grid">
+        <div class="cluster-col">
+          <div class="col-heading">Activities that describe what I like to do</div>
+          ${makeList(c.activities)}
+        </div>
+        <div class="cluster-col">
+          <div class="col-heading">Personal qualities that describe me</div>
+          ${makeList(c.qualities)}
+        </div>
+        <div class="cluster-col">
+          <div class="col-heading">School subjects that I like</div>
+          ${makeList(c.subjects)}
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  updateTotals();
+}
+
+function onCheckChange(checkbox) {
+  const label = checkbox.closest(".check-item");
+  if (checkbox.checked) {
+    label.classList.add("checked");
+  } else {
+    label.classList.remove("checked");
+  }
+  updateTotals();
+}
+
+function updateTotals() {
+  const scores = CLUSTERS.map(c => {
+    const checked = document.querySelectorAll(`input[data-cluster="${c.num}"]:checked`).length;
+    document.getElementById(`score-${c.num}`).textContent = checked;
+    return { num: c.num, name: c.name, count: checked };
+  });
+
+  const sorted = [...scores].sort((a, b) => b.count - a.count || a.num - b.num);
+  const top3 = sorted.filter(s => s.count > 0).slice(0, 3);
+
+  CLUSTERS.forEach(c => {
+    const card = document.getElementById(`cluster-card-${c.num}`);
+    const tag = document.getElementById(`rank-tag-${c.num}`);
+    const idx = top3.findIndex(t => t.num === c.num);
+    if (idx !== -1) {
+      card.classList.add("is-top");
+      tag.textContent = `#${idx + 1} Top Match`;
+    } else {
+      card.classList.remove("is-top");
+      tag.textContent = "";
+    }
+  });
+
+  const banner = document.getElementById("top3Banner");
+  if (top3.length === 0) {
+    banner.innerHTML = `<span>Top Clusters:</span><span class="top-pill">Check items below to see your Top 3!</span>`;
+  } else {
+    banner.innerHTML = `<span>Top Clusters:</span>` + top3.map((t, i) =>
+      `<span class="top-pill ${i === 0 ? 'gold' : ''}">#${i + 1}: Cluster ${t.num} (${t.count})</span>`
+    ).join("");
+  }
+
+  const tbody = document.getElementById("summaryBody");
+  tbody.innerHTML = scores.map(s => {
+    const rankIdx = top3.findIndex(t => t.num === s.num);
+    const isTop = rankIdx !== -1;
+    const standing = isTop ? `#${rankIdx + 1} Highest` : "—";
+    return `
+      <tr class="${isTop ? 'highlight-row' : ''}">
+        <td>Cluster ${s.num}</td>
+        <td>${s.name}</td>
+        <td><strong>${s.count}</strong></td>
+        <td>${standing}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function resetSurvey() {
+  if (!confirm("Clear all checked boxes and start over?")) return;
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.checked = false;
+    cb.closest(".check-item").classList.remove("checked");
+  });
+  updateTotals();
+}
+
+renderSurvey();
+</script>
+</body>
+</html>
